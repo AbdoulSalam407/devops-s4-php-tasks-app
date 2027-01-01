@@ -1,0 +1,41 @@
+name: php-tasks
+
+services:
+
+  app:
+    build:
+      context: .
+      no_cache: true
+    image: abdoulsalam742/php-tasks-app:latest
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-tasks_db}
+      DB_USER: ${DB_USER:-tasks_user}
+      DB_PASSWORD: ${DB_PASSWORD:-tasks_pass}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+      MYSQL_DATABASE: ${DB_NAME:-tasks_db}
+      MYSQL_USER: ${DB_USER:-tasks_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-tasks_pass}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+preuves
+docs
+*.log
+.env
+*.md
+terraform/
+ansible/
+k8s/
+helm/

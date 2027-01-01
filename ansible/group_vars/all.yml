@@ -1,0 +1,5 @@
+k8s_namespace: devops-s4-php
+app_name: php-tasks-app
+app_image: abdoulsalam742/php-tasks-app:latest
+replicas: 3
+project_path: /mnt/c/Users/DELL/Desktop/devops/devops-s4-php-project

@@ -1,0 +1,38 @@
+---
+- name: Nettoyer les ressources Kubernetes
+  hosts: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Supprimer le service PHP
+      command: kubectl delete -f {{ project_path }}/k8s/service.yaml
+      ignore_errors: true
+
+    - name: Supprimer le déploiement PHP
+      command: kubectl delete -f {{ project_path }}/k8s/deployment.yaml
+      ignore_errors: true
+
+    - name: Supprimer le service MySQL
+      command: kubectl delete -f {{ project_path }}/k8s/mysql-service.yaml
+      ignore_errors: true
+
+    - name: Supprimer le déploiement MySQL
+      command: kubectl delete -f {{ project_path }}/k8s/mysql-deployment.yaml
+      ignore_errors: true
+
+    - name: Supprimer le PVC
+      command: kubectl delete -f {{ project_path }}/k8s/mysql-pvc.yaml
+      ignore_errors: true
+
+    - name: Supprimer ConfigMap et Secret
+      command: kubectl delete -f {{ project_path }}/k8s/configmap.yaml
+      ignore_errors: true
+
+    - name: Supprimer le namespace
+      command: kubectl delete namespace {{ k8s_namespace }}
+      ignore_errors: true
+
+    - name: Confirmer le nettoyage
+      debug:
+        msg: "Nettoyage terminé — namespace {{ k8s_namespace }} supprimé"

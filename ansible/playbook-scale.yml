@@ -1,0 +1,32 @@
+---
+- name: Scaler PHP Tasks App
+  hosts: local
+  gather_facts: false
+
+  vars:
+    new_replicas: 5
+
+  tasks:
+
+    - name: Scaler à {{ new_replicas }} réplicas
+      command: >
+        kubectl scale deployment/{{ app_name }}
+        --replicas={{ new_replicas }}
+        -n {{ k8s_namespace }}
+      register: scale_result
+
+    - name: Afficher le résultat
+      debug:
+        msg: "{{ scale_result.stdout }}"
+
+    - name: Attendre le scaling
+      command: kubectl rollout status deployment/{{ app_name }} -n {{ k8s_namespace }}
+
+    - name: Vérifier les pods
+      command: kubectl get pods -n {{ k8s_namespace }} -o wide
+      register: pods
+      changed_when: false
+
+    - name: Afficher les pods
+      debug:
+        msg: "{{ pods.stdout_lines }}"

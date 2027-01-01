@@ -1,0 +1,35 @@
+---
+- name: Rollback PHP Tasks App
+  hosts: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Afficher l historique
+      command: kubectl rollout history deployment/{{ app_name }} -n {{ k8s_namespace }}
+      register: history
+      changed_when: false
+
+    - name: Afficher l historique
+      debug:
+        msg: "{{ history.stdout_lines }}"
+
+    - name: Effectuer le rollback
+      command: kubectl rollout undo deployment/{{ app_name }} -n {{ k8s_namespace }}
+      register: rollback
+
+    - name: Afficher le résultat
+      debug:
+        msg: "{{ rollback.stdout }}"
+
+    - name: Vérifier le statut
+      command: kubectl rollout status deployment/{{ app_name }} -n {{ k8s_namespace }}
+
+    - name: Vérifier les pods
+      command: kubectl get pods -n {{ k8s_namespace }} -o wide
+      register: pods
+      changed_when: false
+
+    - name: Afficher les pods
+      debug:
+        msg: "{{ pods.stdout_lines }}"

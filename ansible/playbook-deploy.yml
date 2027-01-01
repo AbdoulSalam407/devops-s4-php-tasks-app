@@ -1,0 +1,71 @@
+---
+- name: Déployer PHP Tasks App sur Kubernetes
+  hosts: local
+  gather_facts: false
+
+  tasks:
+
+    - name: Vérifier kubectl
+      command: kubectl version --client
+      register: kubectl_version
+      changed_when: false
+
+    - name: Afficher version kubectl
+      debug:
+        msg: "{{ kubectl_version.stdout_lines[0] }}"
+
+    - name: Appliquer le namespace
+      command: kubectl apply -f {{ project_path }}/k8s/namespace.yaml
+
+    - name: Appliquer le ConfigMap
+      command: kubectl apply -f {{ project_path }}/k8s/configmap.yaml
+
+    - name: Appliquer le Secret
+      command: kubectl apply -f {{ project_path }}/k8s/secret.yaml
+
+    - name: Appliquer le PVC MySQL
+      command: kubectl apply -f {{ project_path }}/k8s/mysql-pvc.yaml
+
+    - name: Déployer MySQL
+      command: kubectl apply -f {{ project_path }}/k8s/mysql-deployment.yaml
+
+    - name: Créer le service MySQL
+      command: kubectl apply -f {{ project_path }}/k8s/mysql-service.yaml
+
+    - name: Attendre MySQL prêt
+      command: kubectl rollout status deployment/mysql -n {{ k8s_namespace }}
+      register: mysql_status
+      retries: 15
+      delay: 15
+      until: mysql_status.rc == 0
+
+    - name: Déployer PHP Tasks App
+      command: kubectl apply -f {{ project_path }}/k8s/deployment.yaml
+
+    - name: Créer le service PHP
+      command: kubectl apply -f {{ project_path }}/k8s/service.yaml
+
+    - name: Attendre PHP Tasks App prêt
+      command: kubectl rollout status deployment/php-tasks-app -n {{ k8s_namespace }}
+      register: app_status
+      retries: 15
+      delay: 10
+      until: app_status.rc == 0
+
+    - name: Vérifier les pods
+      command: kubectl get pods -n {{ k8s_namespace }} -o wide
+      register: pods
+      changed_when: false
+
+    - name: Afficher les pods
+      debug:
+        msg: "{{ pods.stdout_lines }}"
+
+    - name: Vérifier les services
+      command: kubectl get services -n {{ k8s_namespace }}
+      register: services
+      changed_when: false
+
+    - name: Afficher les services
+      debug:
+        msg: "{{ services.stdout_lines }}"
