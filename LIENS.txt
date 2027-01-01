@@ -1,0 +1,22 @@
+Projet PHP Tasks App — DevOps S4
+Abdoul Salam DIALLO
+
+Dépôt GitHub :
+https://github.com/AbdoulSalam407/devops-s4-php-tasks-app
+
+Application en ligne (Fly.io) :
+https://php-tasks-app.fly.dev
+
+Docker Hub :
+https://hub.docker.com/r/abdoulsalam742/php-tasks-app
+
+Stack technique :
+- PHP 8.2 / Apache
+- MySQL (AlwaysData)
+- Docker + Docker Compose
+- Kubernetes (Minikube)
+- Helm
+- Terraform
+- Ansible
+- GitHub Actions CI/CD
+- Fly.io

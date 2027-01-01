@@ -9,7 +9,6 @@ try {
     $tasks = $db->getAllTasks();
     $stats = $db->getStats();
 } catch (Exception $e) {
-    $error = "Connexion à la base de données impossible : " . $e->getMessage();
     $tasks = [];
     $stats = ['total' => 0, 'todo' => 0, 'in_progress' => 0, 'done' => 0, 'high_priority' => 0];
 }
